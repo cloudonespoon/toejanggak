@@ -45,12 +45,12 @@ jobs:
           key: raw-${{ github.run_id }}
           restore-keys: raw-
 
-      - name: 캐시가 없으면 릴리스의 원본 백업(raw-data.zip)에서 시작
-        if: hashFiles('pipeline/data/linked_raw.json') == ''
+      - name: 릴리스의 원본 백업(raw-data.zip)으로 빠진 쪽 채우기
         continue-on-error: true
         run: |
           gh release download data-seed --pattern raw-data.zip --dir /tmp
-          mkdir -p pipeline/data && unzip -q -o /tmp/raw-data.zip -d pipeline/data
+          mkdir -p pipeline/data && unzip -q -n /tmp/raw-data.zip -d pipeline/data
+          echo "입출차 쪽 수: $(ls pipeline/data/parking_raw_10000/p*.csv 2>/dev/null | wc -l)"
 
       - name: 공연 연계 데이터 받기
         continue-on-error: true
